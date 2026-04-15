@@ -1,0 +1,1391 @@
+<template>
+	<div class="home-preview">
+		<!-- 公告部分 -->
+		<div id="animate_newsnews" class="news-section animate__animated">
+			<div class="section-header">
+				<div class="header-icon">
+					<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+						<path d="M22 17H2a3 3 0 0 0 3-3V9a7 7 0 0 1 14 0v5a3 3 0 0 0 3 3zm-8.27 4a2 2 0 0 1-3.46 0"></path>
+					</svg>
+				</div>
+				<div class="header-text">
+					<h2>公告信息</h2>
+					<p>最新平台动态与通知</p>
+				</div>
+			</div>
+
+			<div class="news-container" v-if="newsList.length">
+				<!-- 顶部特色公告 -->
+				<div class="featured-news" v-if="newsList.length >= 3">
+					<div class="featured-grid">
+						<template v-for="(item,index) in newsList">
+							<div v-if="index < 3" :key="index" @click="toDetail('newsDetail', item)" class="featured-card animation-box">
+								<div class="card-number">{{index + 1}}</div>
+								<div class="card-content">
+									<h3 class="card-title">{{item.title}}</h3>
+									<p class="card-desc">{{item.introduction}}</p>
+									<div class="card-meta">
+										<div class="meta-item">
+											<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+												<circle cx="12" cy="12" r="10"></circle>
+												<polyline points="12 6 12 12 16 14"></polyline>
+											</svg>
+											<span>{{item.addtime.split(' ')[0]}}</span>
+										</div>
+										<div class="meta-item">
+											<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+												<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+												<circle cx="12" cy="7" r="4"></circle>
+											</svg>
+											<span>{{item.name}}</span>
+										</div>
+									</div>
+								</div>
+								<div class="card-stats">
+									<div class="stat-item">
+										<span class="stat-number">{{item.thumbsupnum}}</span>
+										<span class="stat-label">赞</span>
+									</div>
+									<div class="stat-item">
+										<span class="stat-number">{{item.storeupnum}}</span>
+										<span class="stat-label">收藏</span>
+									</div>
+									<div class="stat-item">
+										<span class="stat-number">{{item.clicknum}}</span>
+										<span class="stat-label">浏览</span>
+									</div>
+								</div>
+							</div>
+						</template>
+					</div>
+				</div>
+
+				<!-- 轮播图公告 -->
+				<div class="news-carousel" v-if="newsList.length > 3">
+					<div class="swiper-container newsSwiper13">
+						<div class="swiper-wrapper">
+							<template v-for="(item,index) in newsList">
+								<div v-if="index >= 3 && index < 7" :key="index" class="swiper-slide">
+									<div class="carousel-item" @click="toDetail('newsDetail', item)">
+										<img :src="baseUrl + item.picture" alt="新闻图片">
+										<div class="carousel-overlay">
+											<h4>{{item.title}}</h4>
+											<p>{{item.introduction}}</p>
+										</div>
+									</div>
+								</div>
+							</template>
+						</div>
+						<div class="swiper-pagination"></div>
+					</div>
+				</div>
+
+				<!-- 更多公告列表 -->
+				<div class="news-list" v-if="newsList.length > 7">
+					<div class="list-grid">
+						<template v-for="(item,index) in newsList">
+							<div v-if="index >= 7" :key="index" @click="toDetail('newsDetail', item)" class="list-card animation-box">
+								<div class="list-image">
+									<img :src="baseUrl + item.picture" alt="新闻图片">
+								</div>
+								<div class="list-content">
+									<h4 class="list-title">{{item.title}}</h4>
+									<p class="list-desc">{{item.introduction}}</p>
+									<div class="list-footer">
+										<span class="list-date">{{item.addtime.split(' ')[0]}}</span>
+										<div class="list-stats">
+											<span class="stat">{{item.thumbsupnum}} 赞</span>
+											<span class="stat">{{item.clicknum}} 浏览</span>
+										</div>
+									</div>
+								</div>
+							</div>
+						</template>
+					</div>
+				</div>
+			</div>
+
+			<div class="section-footer">
+				<button class="more-button" @click="moreBtn('news')">
+					<span>查看更多公告</span>
+					<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+						<polyline points="9 18 15 12 9 6"></polyline>
+					</svg>
+				</button>
+			</div>
+		</div>
+
+		<!-- 宠物信息推荐 -->
+		<div id="animate_recommendchongwuxinxi" class="pets-section animate__animated">
+			<div class="section-header">
+				<div class="header-icon">
+					<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+						<path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+					</svg>
+				</div>
+				<div class="header-text">
+					<h2>宠物推荐</h2>
+					<p>等待领养的可爱伙伴</p>
+				</div>
+			</div>
+
+			<div class="pets-container" v-if="chongwuxinxiRecommend.length">
+				<div class="pets-grid">
+					<div class="pet-card animation-box" v-for="(item,index) in chongwuxinxiRecommend" :key="index" @click="toDetail('chongwuxinxiDetail', item)">
+						<div class="pet-image">
+							<img :name="item.id"
+								v-if="preHttp(item.chongwutupian)&&preHttp2(item.chongwutupian)"
+								:src="item.chongwutupian"
+								alt="宠物图片" />
+							<img :name="item.id"
+								v-else-if="preHttp(item.chongwutupian)"
+								:src="item.chongwutupian.split(',')[0]"
+								alt="宠物图片" />
+							<img :name="item.id"
+								v-else
+								:src="baseUrl + (item.chongwutupian?item.chongwutupian.split(',')[0]:'/upload/placeholder.jpg')"
+								alt="宠物图片" />
+							<div class="pet-status" :class="item.jiankangzhuangkuang === '健康' ? 'healthy' : 'attention'">
+								{{item.jiankangzhuangkuang}}
+							</div>
+						</div>
+						<div class="pet-info">
+							<h3 class="pet-name">{{item.chongwumingcheng}}</h3>
+							<div class="pet-details">
+								<span class="pet-type">
+									<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+										<circle cx="12" cy="12" r="10"></circle>
+									</svg>
+									{{item.chongwuleixing}}
+								</span>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+
+			<div class="section-footer">
+				<button class="more-button" @click="moreBtn('chongwuxinxi')">
+					<span>查看更多宠物</span>
+					<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+						<polyline points="9 18 15 12 9 6"></polyline>
+					</svg>
+				</button>
+			</div>
+		</div>
+	</div>
+</template>
+
+<script>
+import 'animate.css'
+import Swiper from "swiper";
+
+	export default {
+		//数据集合
+		data() {
+			return {
+				baseUrl: '',
+				newsList: [],
+				chongwuxinxiRecommend: [],
+
+
+				newListSwiper13news: null,
+
+
+
+			}
+		},
+		created() {
+			this.baseUrl = this.$config.baseUrl;
+			this.getNewsList();
+			this.getList();
+		},
+		mounted() {
+			window.addEventListener('scroll', this.handleScroll)
+			setTimeout(()=>{
+				this.handleScroll()
+			},100)
+			
+			this.swiperChanges()
+		},
+		beforeDestroy() {
+			window.removeEventListener('scroll', this.handleScroll)
+		},
+		//方法集合
+		methods: {
+			swiperChanges() {
+				if (this['newListSwiper13news']) this['newListSwiper13news'].destroy()
+				setTimeout(()=>{
+					this['newListSwiper13news'] = new Swiper(".new-list-13news", {"pagination":{"el":".swiper-pagination","clickable":true}})
+				},750)
+			},
+			recommendIndexClick12(index, name) {
+				this['recommendIndex12' + name] = index
+				this.getList()
+				
+				document.querySelectorAll('.recommend .list12' + name + ' .list .item').forEach(el => {
+					el.classList.remove("active")
+				})
+				setTimeout(() => {
+					document.querySelectorAll('.recommend .list12' + name + ' .list .item').forEach(el => {
+						el.classList.add("active")
+					})
+				}, 1);
+			},
+
+
+			handleScroll() {
+				let arr = [
+					{id:'about',css:'animate__fadeInLeftBig'},
+					{id:'system',css:'animate__slideInUp'},
+					{id:'animate_recommendchongwuxinxi',css:'animate__zoomIn'},
+					{id:'animate_newsnews',css:'animate__lightSpeedInLeft'},
+				]
+			
+				for (let i in arr) {
+					let doc = document.getElementById(arr[i].id)
+					if (doc) {
+						let top = doc.offsetTop
+						let win_top = window.innerHeight + window.pageYOffset
+						// console.log(top,win_top)
+						if (win_top > top && doc.classList.value.indexOf(arr[i].css) < 0) {
+							// console.log(doc)
+							doc.classList.add(arr[i].css)
+						}
+					}
+				}
+			},
+			preHttp(str) {
+				return str && str.substr(0,4)=='http';
+			},
+			preHttp2(str) {
+				return str && str.split(',w').length>1;
+			},
+			getNewsList() {
+				let data = {
+					page: 1,
+					limit: 10,
+					sort: 'addtime',
+					order: 'desc'
+				}
+				this.$http.get('news/list', {params: data}).then(res => {
+					if (res.data.code == 0) {
+						this.newsList = res.data.data.list;
+					
+					}
+				});
+			},
+			getList() {
+				let autoSortUrl = "";
+				let data = {}
+				autoSortUrl = "chongwuxinxi/autoSort";
+				if(localStorage.getItem('frontToken')) {
+					autoSortUrl = "chongwuxinxi/autoSort2";
+				}
+				data = {
+					page: 1,
+					limit: 10,
+				}
+				data['sfsh'] = '是'
+				this.$http.get(autoSortUrl, {params: data}).then(res => {
+					if (res.data.code == 0) {
+						this.chongwuxinxiRecommend = res.data.data.list;
+					}
+				});
+			
+			},
+			toDetail(path, item) {
+				this.$router.push({path: '/index/' + path, query: {id: item.id}});
+			},
+			moreBtn(path) {
+				this.$router.push({path: '/index/' + path});
+			}
+		}
+	}
+</script>
+
+<style rel="stylesheet/scss" lang="scss" scoped>
+	// 全局变量 - 与index.vue保持一致
+	$primary-color: #FF8C42;
+	$primary-light: #FFB366;
+	$primary-dark: #E67E22;
+	$white: #FFFFFF;
+	$gray-light: #F5F5F5;
+	$gray-text: #666666;
+	$shadow: 0 2px 12px rgba(0,0,0,0.08);
+	$shadow-hover: 0 8px 24px rgba(255, 140, 66, 0.15);
+
+	.home-preview {
+		margin: 0 auto;
+		flex-direction: column;
+		background: $gray-light;
+		display: flex;
+		width: 100%;
+		padding: 40px 0;
+
+		// 通用区块样式
+		.news-section,
+		.pets-section {
+			background: $white;
+			margin: 0 auto 40px;
+			width: calc(100% - 80px);
+			max-width: 1200px;
+			border-radius: 20px;
+			box-shadow: $shadow;
+			overflow: hidden;
+
+			.section-header {
+				display: flex;
+				align-items: center;
+				padding: 40px 60px 30px;
+				background: linear-gradient(135deg, rgba(255, 140, 66, 0.05), rgba(255, 179, 102, 0.05));
+				border-bottom: 1px solid rgba(255, 140, 66, 0.1);
+
+				.header-icon {
+					width: 60px;
+					height: 60px;
+					background: linear-gradient(135deg, $primary-color, $primary-light);
+					border-radius: 15px;
+					display: flex;
+					align-items: center;
+					justify-content: center;
+					margin-right: 20px;
+
+					svg {
+						width: 30px;
+						height: 30px;
+						color: $white;
+					}
+				}
+
+				.header-text {
+					h2 {
+						margin: 0 0 5px 0;
+						font-size: 28px;
+						font-weight: 600;
+						color: #333;
+					}
+
+					p {
+						margin: 0;
+						font-size: 14px;
+						color: $gray-text;
+					}
+				}
+			}
+
+			.section-footer {
+				padding: 20px 60px 40px;
+				text-align: center;
+
+				.more-button {
+					display: inline-flex;
+					align-items: center;
+					gap: 10px;
+					padding: 12px 30px;
+					background: $primary-color;
+					color: $white;
+					border: none;
+					border-radius: 25px;
+					font-size: 16px;
+					cursor: pointer;
+					transition: all 0.3s ease;
+
+					svg {
+						width: 18px;
+						height: 18px;
+					}
+
+					&:hover {
+						background: $primary-dark;
+						transform: translateY(-2px);
+						box-shadow: 0 4px 12px rgba(255, 140, 66, 0.3);
+					}
+				}
+			}
+		// 公告部分样式
+		.news-section {
+			.news-container {
+				padding: 0 60px;
+
+				.featured-news {
+					margin-bottom: 40px;
+
+					.featured-grid {
+						display: grid;
+						grid-template-columns: repeat(3, 1fr);
+						gap: 20px;
+
+						.featured-card {
+							position: relative;
+							background: $white;
+							border-radius: 15px;
+							padding: 25px;
+							box-shadow: 0 4px 20px rgba(0,0,0,0.06);
+							cursor: pointer;
+							transition: all 0.3s ease;
+							border: 1px solid rgba(255, 140, 66, 0.1);
+
+							&:hover {
+								transform: translateY(-5px);
+								box-shadow: $shadow-hover;
+								border-color: rgba(255, 140, 66, 0.3);
+							}
+
+							.card-number {
+								position: absolute;
+								top: -10px;
+								right: 20px;
+								width: 40px;
+								height: 40px;
+								background: $primary-color;
+								color: $white;
+								border-radius: 50%;
+								display: flex;
+								align-items: center;
+								justify-content: center;
+								font-weight: 600;
+								font-size: 18px;
+							}
+
+							.card-content {
+								padding-right: 30px;
+
+								.card-title {
+									margin: 0 0 15px 0;
+									font-size: 18px;
+									font-weight: 600;
+									color: #333;
+									line-height: 1.4;
+								}
+
+								.card-desc {
+									margin: 0 0 20px 0;
+									color: $gray-text;
+									font-size: 14px;
+									line-height: 1.6;
+									display: -webkit-box;
+									-webkit-line-clamp: 3;
+									-webkit-box-orient: vertical;
+									overflow: hidden;
+								}
+
+								.card-meta {
+									display: flex;
+									gap: 20px;
+
+									.meta-item {
+										display: flex;
+										align-items: center;
+										gap: 6px;
+										color: $gray-text;
+										font-size: 13px;
+
+										svg {
+											width: 14px;
+											height: 14px;
+										}
+									}
+								}
+							}
+
+							.card-stats {
+								display: flex;
+								justify-content: space-between;
+								margin-top: 20px;
+								padding-top: 20px;
+								border-top: 1px solid rgba(0,0,0,0.05);
+
+								.stat-item {
+									text-align: center;
+
+									.stat-number {
+										display: block;
+										font-size: 20px;
+										font-weight: 600;
+										color: $primary-color;
+									}
+
+									.stat-label {
+										font-size: 12px;
+										color: $gray-text;
+									}
+								}
+							}
+						}
+					}
+				}
+
+				.news-carousel {
+					margin-bottom: 40px;
+
+					.swiper-container {
+						border-radius: 15px;
+						overflow: hidden;
+						box-shadow: 0 4px 20px rgba(0,0,0,0.06);
+
+						.carousel-item {
+							position: relative;
+							cursor: pointer;
+
+							img {
+								width: 100%;
+								height: 300px;
+								object-fit: cover;
+							}
+
+							.carousel-overlay {
+								position: absolute;
+								bottom: 0;
+								left: 0;
+								right: 0;
+								background: linear-gradient(to top, rgba(0,0,0,0.8), transparent);
+								padding: 30px;
+
+								h4 {
+									margin: 0 0 10px 0;
+									color: $white;
+									font-size: 20px;
+									font-weight: 600;
+								}
+
+								p {
+									margin: 0;
+									color: rgba(255,255,255,0.9);
+									font-size: 14px;
+									line-height: 1.5;
+								}
+							}
+						}
+
+						:deep(.swiper-pagination-bullet) {
+							background: $white;
+							opacity: 0.5;
+
+							&.swiper-pagination-bullet-active {
+								background: $primary-color;
+								opacity: 1;
+							}
+						}
+					}
+				}
+
+				.news-list {
+					.list-grid {
+						display: grid;
+						grid-template-columns: repeat(2, 1fr);
+						gap: 20px;
+
+						.list-card {
+							display: flex;
+							background: $white;
+							border-radius: 12px;
+							padding: 20px;
+							box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+							cursor: pointer;
+							transition: all 0.3s ease;
+
+							&:hover {
+								transform: translateY(-3px);
+								box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+							}
+
+							.list-image {
+								flex-shrink: 0;
+								margin-right: 20px;
+
+								img {
+									width: 160px;
+									height: 120px;
+									object-fit: cover;
+									border-radius: 8px;
+								}
+							}
+
+							.list-content {
+								flex: 1;
+
+								.list-title {
+									margin: 0 0 10px 0;
+									font-size: 16px;
+									font-weight: 600;
+									color: #333;
+									line-height: 1.4;
+								}
+
+								.list-desc {
+									margin: 0 0 15px 0;
+									color: $gray-text;
+									font-size: 13px;
+									line-height: 1.5;
+									display: -webkit-box;
+									-webkit-line-clamp: 2;
+									-webkit-box-orient: vertical;
+									overflow: hidden;
+								}
+
+								.list-footer {
+									display: flex;
+									justify-content: space-between;
+									align-items: center;
+
+									.list-date {
+										color: $gray-text;
+										font-size: 12px;
+									}
+
+									.list-stats {
+										display: flex;
+										gap: 15px;
+
+										.stat {
+											font-size: 12px;
+											color: $gray-text;
+										}
+									}
+								}
+							}
+						}
+					}
+				}
+			}
+		}
+
+		// 宠物推荐部分样式
+		.pets-section {
+			.pets-container {
+				padding: 0 60px;
+
+				.pets-grid {
+					display: grid;
+					grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+					gap: 25px;
+
+					.pet-card {
+						background: $white;
+						border-radius: 15px;
+						overflow: hidden;
+						box-shadow: 0 4px 20px rgba(0,0,0,0.06);
+						cursor: pointer;
+						transition: all 0.3s ease;
+
+						&:hover {
+							transform: translateY(-5px);
+							box-shadow: $shadow-hover;
+						}
+
+						.pet-image {
+							position: relative;
+
+							img {
+								width: 100%;
+								height: 200px;
+								object-fit: cover;
+							}
+
+							.pet-status {
+								position: absolute;
+								top: 15px;
+								right: 15px;
+								padding: 5px 12px;
+								border-radius: 20px;
+								font-size: 12px;
+								font-weight: 600;
+
+								&.healthy {
+									background: rgba(76, 175, 80, 0.9);
+									color: $white;
+								}
+
+								&.attention {
+									background: rgba(255, 140, 66, 0.9);
+									color: $white;
+								}
+							}
+						}
+
+						.pet-info {
+							padding: 20px;
+
+							.pet-name {
+								margin: 0 0 10px 0;
+								font-size: 18px;
+								font-weight: 600;
+								color: #333;
+							}
+
+							.pet-details {
+								.pet-type {
+									display: flex;
+									align-items: center;
+									gap: 8px;
+									color: $gray-text;
+									font-size: 14px;
+
+									svg {
+										width: 16px;
+										height: 16px;
+									}
+								}
+							}
+						}
+					}
+				}
+			}
+		}
+	}
+		.news {
+			padding: 30px 0 0;
+			margin: 0;
+			background: rgb(241, 241, 241);
+			width: 100%;
+			position: relative;
+			text-align: center;
+			order: 4;
+			.news_title_box {
+				padding: 0 0 28px 60px;
+				margin: 0 auto;
+				background: url(http://codegen.caihongy.cn/20250218/698c52a55fc042a28aacea71589d4e23.png) no-repeat left center / 700px 100%;
+				width: 1200px;
+				position: relative;
+				.news_title {
+					margin: 0 auto;
+					color: rgb(25, 190, 212);
+					background: none;
+					font-weight: 600;
+					display: block;
+					letter-spacing: 1px;
+					width: auto;
+					font-size: 28px;
+					line-height: 40px;
+					text-align: left;
+				}
+				.news_subhead {
+					margin: 0;
+					color: #999;
+					display: none;
+					width: 100%;
+					font-size: 18px;
+					line-height: 40px;
+					text-align: center;
+				}
+			}
+			.index-pv1 .animation-box:hover {
+				transform: rotate(0deg) scale(1) skew(0deg, 0deg) translate3d(0px, 0px, 0px);
+				-webkit-perspective: 1000px;
+				perspective: 1000px;
+				transition: 0.3s;
+				z-index: 1;
+			}
+			.index-pv1 .animation-box img:hover {
+				transform: rotate(0deg) scale(1) skew(0deg, 0deg) translate3d(0px, 0px, 0px);
+				-webkit-perspective: 1000px;
+				perspective: 1000px;
+				transition: 0.3s;
+			}
+			.list13 {
+				padding: 0;
+				margin: 30px auto;
+				color: #888;
+				background: none;
+				width: 1200px;
+				font-size: 14px;
+				height: auto;
+				.top {
+					margin: 0 0 10px;
+					background: none;
+					display: flex;
+					width: 100%;
+					justify-content: space-between;
+					height: auto;
+					.left {
+						padding: 0 20px 0 0;
+						flex-direction: column;
+						display: flex;
+						gap: 18px;
+						width: 50%;
+						height: auto;
+						.list-item {
+							cursor: pointer;
+							border-radius: 10px;
+							padding: 10px;
+							margin: 0;
+							background: #fff;
+							display: flex;
+							width: 100%;
+							flex-wrap: wrap;
+							text-align: left;
+							height: auto;
+							.name {
+								overflow: hidden;
+								color: #333;
+								white-space: nowrap;
+								font-weight: 600;
+								width: 100%;
+								font-size: 15px;
+								line-height: 1.5;
+								text-overflow: ellipsis;
+							}
+							.desc {
+								margin: 5px 0;
+								overflow: hidden;
+								color: #666;
+								white-space: nowrap;
+								width: 100%;
+								font-size: 14px;
+								line-height: 24px;
+								text-overflow: ellipsis;
+							}
+							.time_item {
+								padding: 0 10px 0 0;
+								color: rgb(132, 143, 180);
+								display: inline-block;
+								order: 10;
+								.icon {
+									margin: 0 2px 0 0;
+									line-height: 1.5;
+								}
+								.label {
+									display: none;
+									line-height: 1.5;
+								}
+								.text {
+									line-height: 1.5;
+								}
+							}
+							.publisher_item {
+								padding: 0 10px 0 0;
+								color: rgb(144, 188, 195);
+								display: inline-block;
+								order: 9;
+								.icon {
+									margin: 0 2px 0 0;
+									line-height: 1.5;
+								}
+								.label {
+									display: none;
+									line-height: 1.5;
+								}
+								.text {
+									line-height: 1.5;
+								}
+							}
+							.like_item {
+								padding: 0 10px 0 0;
+								color: rgb(197, 201, 255);
+								display: inline-block;
+								.icon {
+									margin: 0 2px 0 0;
+									line-height: 1.5;
+								}
+								.label {
+									display: none;
+									line-height: 1.5;
+								}
+								.text {
+									line-height: 1.5;
+								}
+							}
+							.collect_item {
+								padding: 0 10px 0 0;
+								color: rgb(254, 216, 39);
+								display: inline-block;
+								.icon {
+									margin: 0 2px 0 0;
+									line-height: 1.5;
+								}
+								.label {
+									display: none;
+									line-height: 1.5;
+								}
+								.text {
+									line-height: 1.5;
+								}
+							}
+							.view_item {
+								padding: 0 10px 0 0;
+								color: rgb(160, 187, 220);
+								display: inline-block;
+								.icon {
+									margin: 0 2px 0 0;
+									line-height: 1.5;
+								}
+								.label {
+									display: none;
+									line-height: 1.5;
+								}
+								.text {
+									line-height: 1.5;
+								}
+							}
+						}
+					}
+					.news-swiper13 {
+						width: 50%;
+						height: auto;
+						.swiper-slide {
+							.list-item {
+								width: 100%;
+								position: relative;
+								height: auto;
+								img {
+									cursor: pointer;
+									object-fit: cover;
+									display: block;
+									width: 100%;
+									height: 340px;
+								}
+								.infoBox {
+									left: 0;
+									bottom: 0;
+									background: rgba(0,0,0,.3);
+									width: 100%;
+									position: absolute;
+									.name {
+										padding: 0 10px;
+										overflow: hidden;
+										color: #fff;
+										white-space: nowrap;
+										width: 100%;
+										font-size: 16px;
+										line-height: 44px;
+										text-overflow: ellipsis;
+									}
+								}
+							}
+						}
+						/deep/.swiper-pagination {
+							left: 0;
+							bottom: 10px;
+							width: 100%;
+							text-align: right;
+							/deep/ span.swiper-pagination-bullet {
+								border-radius: 100%;
+								margin: 0 4px;
+								background: #fff;
+								display: inline-block;
+								width: 10px;
+								opacity: .2;
+								height: 10px;
+							}
+							
+							/deep/ span.swiper-pagination-bullet:hover {
+								background: red;
+								opacity: 1;
+							}
+							
+							/deep/ span.swiper-pagination-bullet.swiper-pagination-bullet-active {
+								background: red;
+								opacity: 1;
+							}
+						}
+					}
+				}
+				.bottom {
+					margin: 20px 0 0 -10px;
+					display: flex;
+					width: calc(100% + 20px);
+					height: auto;
+					.list-item {
+						cursor: pointer;
+						margin: 0 10px;
+						color: #fff;
+						background: url(http://codegen.caihongy.cn/20250218/fadb01632c3e42ec86510dfaff6c8666.png) center/100% 100%;
+						display: flex;
+						width: calc(25% - 20px);
+						position: relative;
+						flex-wrap: wrap;
+						height: auto;
+						img {
+							border-radius: 10px;
+							object-fit: cover;
+							display: block;
+							width: 100%;
+							height: 250px;
+						}
+						.name {
+							padding: 0 10px;
+							overflow: hidden;
+							color: #fff;
+							white-space: nowrap;
+							font-weight: 600;
+							width: 100%;
+							font-size: 15px;
+							line-height: 30px;
+							text-overflow: ellipsis;
+						}
+						.desc {
+							padding: 0 10px;
+							overflow: hidden;
+							white-space: nowrap;
+							width: 100%;
+							line-height: 24px;
+							text-overflow: ellipsis;
+							height: 24px;
+						}
+						.time_item {
+							padding: 10px 0 10px 10px;
+							display: inline-block;
+							order: 10;
+							.icon {
+								margin: 0 2px 0 0;
+								line-height: 1.5;
+							}
+							.label {
+								display: none;
+								line-height: 1.5;
+							}
+							.text {
+								line-height: 1.5;
+							}
+						}
+						.publisher_item {
+							padding: 0 0 0 0px;
+							display: inline-block;
+							width: 25%;
+							order: 9;
+							.icon {
+								margin: 0 2px 0 0;
+								line-height: 1.5;
+							}
+							.label {
+								display: none;
+								line-height: 1.5;
+							}
+							.text {
+								line-height: 1.5;
+							}
+						}
+						.like_item {
+							padding: 0 0 0 0px;
+							display: inline-block;
+							width: 25%;
+							.icon {
+								margin: 0 2px 0 0;
+								line-height: 1.5;
+							}
+							.label {
+								display: none;
+								line-height: 1.5;
+							}
+							.text {
+								line-height: 1.5;
+							}
+						}
+						.collect_item {
+							padding: 0 0 0 0px;
+							display: inline-block;
+							width: 25%;
+							.icon {
+								margin: 0 2px 0 0;
+								line-height: 1.5;
+							}
+							.label {
+								display: none;
+								line-height: 1.5;
+							}
+							.text {
+								line-height: 1.5;
+							}
+						}
+						.view_item {
+							padding: 0 0 0 0px;
+							display: inline-block;
+							width: 25%;
+							.icon {
+								margin: 0 2px 0 0;
+								line-height: 1.5;
+							}
+							.label {
+								display: none;
+								line-height: 1.5;
+							}
+							.text {
+								line-height: 1.5;
+							}
+						}
+					}
+				}
+			}
+			.moreBtn {
+				border: 0px solid #000;
+				cursor: pointer;
+				padding: 0 20px;
+				margin: 20px auto 40px;
+				color: #fff;
+				display: inline-block;
+				line-height: 60px;
+				right: calc(50% - 600px);
+				border-radius: 25px;
+				top: 0;
+				background: url("http://codegen.caihongy.cn/20250218/eb9fc96db122406ebbd41cc9ddb60a9e.png") center center / 100% 100%;
+				width: 130px;
+				position: absolute;
+				text-align: center;
+				.text {
+					font-size: 16px;
+				}
+				.icon {
+					color: #333;
+					display: none;
+					font-size: 15px;
+				}
+			}
+		}
+		.recommend {
+			padding: 30px 0 10px;
+			margin: 0px auto;
+			background: rgb(239, 239, 239);
+			width: 100%;
+			position: relative;
+			text-align: center;
+			order: 6;
+			.recommend_title_box {
+				padding: 0 0 28px 60px;
+				margin: 0 auto;
+				background: url(http://codegen.caihongy.cn/20250218/698c52a55fc042a28aacea71589d4e23.png) no-repeat left center / 700px 100%;
+				width: 1200px;
+				position: relative;
+				text-align: center;
+				.recommend_title {
+					margin: 0 auto;
+					color: rgb(25, 190, 212);
+					background: none;
+					font-weight: 600;
+					display: block;
+					letter-spacing: 1px;
+					width: auto;
+					font-size: 28px;
+					line-height: 40px;
+					text-align: left;
+				}
+				.recommend_subhead {
+					margin: 0;
+					color: #999;
+					display: none;
+					width: 100%;
+					font-size: 18px;
+					line-height: 40px;
+					text-align: center;
+				}
+			}
+			.index-pv1 .animation-box {
+				transform: rotate(0deg) scale(1) skew(0deg, 0deg) translate3d(0px, 0px, 0px);
+				z-index: initial;
+			}
+			
+			.index-pv1 .animation-box:hover {
+				transform: rotate(0deg) scale(1) skew(0deg, 0deg) translate3d(0px, 0px, 0px);
+				-webkit-perspective: 1000px;
+				perspective: 1000px;
+				transition: 0.3s;
+				z-index: 1;
+			}
+			
+			.index-pv1 .animation-box img {
+				transform: rotate(0deg) scale(1) skew(0deg, 0deg) translate3d(0px, 0px, 0px);
+			}
+			
+			.index-pv1 .animation-box img:hover {
+				transform: rotate(0deg) scale(1) skew(0deg, 0deg) translate3d(0px, 0px, 0px);
+				-webkit-perspective: 1000px;
+				perspective: 1000px;
+				transition: 0.3s;
+			}
+			.list12 {
+				padding: 0;
+				margin: 0 auto;
+				background: none;
+				width: 1200px;
+				height: auto;
+				.tab_view {
+					margin: 0 0 40px;
+					display: flex;
+					width: 100%;
+					justify-content: center;
+					height: auto;
+					.tab {
+						cursor: pointer;
+						border: 0px solid rgb(0, 0, 0);
+						padding: 0 20px;
+						margin: 0 10px;
+						color: rgb(25, 190, 212);
+						display: flex;
+						width: 140px;
+						font-size: 16px;
+						line-height: 70px;
+						align-items: center;
+						img {
+							margin: 0 5px 0 0;
+							object-fit: cover;
+							display: block;
+							width: 34px;
+							height: 34px;
+						}
+						.text {
+							color: inherit;
+							font-size: 16px;
+						}
+					}
+					.tab:hover {
+						border: 0px solid #ddd;
+						color: #fff;
+						background: url(http://codegen.caihongy.cn/20250218/eb9fc96db122406ebbd41cc9ddb60a9e.png) center/100% 100%;
+					}
+					.tab.active {
+						color: #fff;
+						background: url(http://codegen.caihongy.cn/20250218/eb9fc96db122406ebbd41cc9ddb60a9e.png) center/100% 100%;
+						border-color: rgb(0, 0, 0);
+						border-width: 0px;
+						border-style: solid;
+					}
+					.more_btn {
+						cursor: pointer;
+						padding: 5px 10px;
+						margin: 0 10px;
+						color: #666;
+						background: #fff;
+						display: none;
+						line-height: 44px;
+						align-items: center;
+						.text {
+							color: inherit;
+							font-size: 16px;
+						}
+						.icon {
+							margin: 0 0 0 2px;
+							color: inherit;
+							font-size: 16px;
+						}
+					}
+					.more_btn:hover {
+						color: red;
+					}
+					.tab.active {
+						animation-name: mymove;
+					
+						&:nth-of-type(1) {
+							animation-duration: 1s;
+						}
+						&:nth-of-type(2) {
+							animation-duration: 1.2s;
+						}
+						&:nth-of-type(3) {
+							animation-duration: 1.4s;
+						}
+						&:nth-of-type(4) {
+							animation-duration: 1.6s;
+						}
+						&:nth-of-type(5) {
+							animation-duration: 1.8s;
+						}
+						&:nth-of-type(6) {
+							animation-duration: 2s;
+						}
+					}
+					
+					@keyframes mymove {
+						from {top: 320px;}
+						to {top: 0;}
+					}
+				}
+				.list-body {
+					overflow: hidden;
+					flex: 1;
+					background: none;
+					display: flex;
+					gap: 12px;
+					flex-wrap: wrap;
+					height: auto;
+					.list-item {
+						cursor: pointer;
+						border-radius: 10px;
+						padding: 0 0 10px 0;
+						margin: 0;
+						background: #fff;
+						width: 230px;
+						border-width: 0 0px 0 0;
+						position: relative;
+						border-style: dashed ;
+						height: auto;
+						img {
+							border-radius: 10px;
+							object-fit: cover;
+							display: block;
+							width: 100%;
+							height: 260px;
+						}
+						.name {
+							padding: 0 5px;
+							overflow: hidden;
+							color: #333;
+							white-space: nowrap;
+							width: 100%;
+							font-size: 15px;
+							line-height: 30px;
+							text-overflow: ellipsis;
+							text-align: center;
+						}
+						.price {
+							padding: 0px;
+							color: #f00;
+							font-size: 16px;
+							line-height: 1.5;
+						}
+					}
+					.list-item.active {
+						animation-name: mymove;
+					
+						&:nth-of-type(1) {
+							animation-duration: 1s;
+						}
+						&:nth-of-type(2) {
+							animation-duration: 1.2s;
+						}
+						&:nth-of-type(3) {
+							animation-duration: 1.4s;
+						}
+						&:nth-of-type(4) {
+							animation-duration: 1.6s;
+						}
+						&:nth-of-type(5) {
+							animation-duration: 1.8s;
+						}
+						&:nth-of-type(6) {
+							animation-duration: 2s;
+						}
+					}
+					
+					@keyframes mymove {
+						from {top: 320px;}
+						to {top: 0;}
+					}
+				}
+			}
+			.moreBtn {
+				border: 0px solid #000;
+				cursor: pointer;
+				padding: 0 20px;
+				margin: 30px auto;
+				color: #fff;
+				display: inline-block;
+				line-height: 60px;
+				right: calc(50% - 600px);
+				border-radius: 25px;
+				top: 0;
+				background: url("http://codegen.caihongy.cn/20250218/eb9fc96db122406ebbd41cc9ddb60a9e.png") center center / 100% 100%;
+				width: 130px;
+				position: absolute;
+				text-align: center;
+				.text {
+					font-size: 16px;
+				}
+				.icon {
+					color: #fff;
+					display: none;
+					font-size: 15px;
+				}
+			}
+		}
+	}
+</style>

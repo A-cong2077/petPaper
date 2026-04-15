@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.dao.ChongwuxinxiDao">
+
+	<!-- 可根据自己的需求，是否要使用 -->
+    <resultMap type="com.entity.ChongwuxinxiEntity" id="chongwuxinxiMap">
+        <result property="chongwumingcheng" column="chongwumingcheng"/>
+        <result property="chongwuleixing" column="chongwuleixing"/>
+        <result property="xingbie" column="xingbie"/>
+        <result property="nianling" column="nianling"/>
+        <result property="tixing" column="tixing"/>
+        <result property="maofa" column="maofa"/>
+        <result property="yimiao" column="yimiao"/>
+        <result property="jueyu" column="jueyu"/>
+        <result property="quchong" column="quchong"/>
+        <result property="chongwuxixing" column="chongwuxixing"/>
+        <result property="zhuangtai" column="zhuangtai"/>
+        <result property="jiankangzhuangkuang" column="jiankangzhuangkuang"/>
+        <result property="chongwutupian" column="chongwutupian"/>
+        <result property="zhanghao" column="zhanghao"/>
+        <result property="xingming" column="xingming"/>
+        <result property="lingyangyaoqiu" column="lingyangyaoqiu"/>
+        <result property="sfsh" column="sfsh"/>
+        <result property="shhf" column="shhf"/>
+        <result property="clicktime" column="clicktime"/>
+        <result property="discussnum" column="discussnum"/>
+        <result property="storeupnum" column="storeupnum"/>
+    </resultMap>
+
+	<select id="selectListVO"
+		resultType="com.entity.vo.ChongwuxinxiVO" >
+		SELECT * FROM chongwuxinxi  chongwuxinxi         
+        <where> 1=1 ${ew.sqlSegment}</where>
+	</select>
+	
+	<select id="selectVO"
+		resultType="com.entity.vo.ChongwuxinxiVO" >
+		SELECT  chongwuxinxi.* FROM chongwuxinxi  chongwuxinxi 	
+ 		<where> 1=1 ${ew.sqlSegment}</where>
+	</select>
+
+    <select id="selectListView"
+		resultType="com.entity.view.ChongwuxinxiView" >
+
+		SELECT  chongwuxinxi.* FROM chongwuxinxi  chongwuxinxi 	        
+        <where> 1=1 ${ew.sqlSegment}</where>
+	</select>
+	
+	<select id="selectView"
+		resultType="com.entity.view.ChongwuxinxiView" >
+		SELECT * FROM chongwuxinxi  chongwuxinxi <where> 1=1 ${ew.sqlSegment}</where>
+	</select>
+	
+
+    <select id="selectValue" resultType="map" >
+        SELECT ${params.xColumn}, ROUND(sum(${params.yColumn}),1) total FROM chongwuxinxi
+        <where> 1=1 ${ew.sqlSegment}</where>
+        group by ${params.xColumn}
+    </select>
+
+    <select id="selectTimeStatValue" resultType="map" >
+        <if test = 'params.timeStatType == "日"'>
+                SELECT DATE_FORMAT(${params.xColumn},'%Y-%m-%d') ${params.xColumn}, sum(${params.yColumn}) total FROM chongwuxinxi
+                <where> 1=1 ${ew.sqlSegment}</where>
+                group by DATE_FORMAT(${params.xColumn},'%Y-%m-%d')
+        </if>
+        <if test = 'params.timeStatType == "月"'>
+                SELECT DATE_FORMAT(${params.xColumn},'%Y-%m') ${params.xColumn}, sum(${params.yColumn}) total FROM chongwuxinxi
+                <where> 1=1 ${ew.sqlSegment}</where>
+                group by DATE_FORMAT(${params.xColumn},'%Y-%m')
+        </if>
+        <if test='params.timeStatType == "季"'>
+                SELECT CONCAT(YEAR(${params.xColumn}), ' - ', ELT(QUARTER(${params.xColumn}), '第一季度', '第二季度', '第三季度', '第四季度')) as ${params.xColumn}, sum(${params.yColumn}) total FROM orders
+                <where> 1=1 ${ew.sqlSegment}</where>
+                group by CONCAT(YEAR(${params.xColumn}), ' - ', ELT(QUARTER(${params.xColumn}), '第一季度', '第二季度', '第三季度', '第四季度'))
+        </if>
+        <if test = 'params.timeStatType == "年"'>
+                SELECT DATE_FORMAT(${params.xColumn},'%Y') ${params.xColumn}, sum(${params.yColumn}) total FROM chongwuxinxi
+                <where> 1=1 ${ew.sqlSegment}</where>
+                group by DATE_FORMAT(${params.xColumn},'%Y')
+        </if>
+    </select>
+
+    <select id="selectGroup" resultType="map" >
+        SELECT ${params.column} , count(1) total FROM chongwuxinxi
+        <where> 1=1 ${ew.sqlSegment}</where>
+        group by ${params.column}
+    </select>
+
+
+    <select id="nianlingTypeStat" resultType="map" >
+        SELECT '幼年' as nianling,case when t.幼年 is null then 0 else t.幼年 end total
+        from
+        (select
+        sum(case when nianling in ('幼年') then 1 else 0 end) as 幼年,        sum(case when nianling in ('成年') then 1 else 0 end) as 成年,        sum(case when nianling in ('老年') then 1 else 0 end) as 老年        from chongwuxinxi
+        <where> 1=1 ${ew.sqlSegment}</where>
+        ) t
+        union all
+        SELECT '成年' as nianling,case when t.成年 is null then 0 else t.成年 end total
+        from
+        (select
+        sum(case when nianling in ('幼年') then 1 else 0 end) as 幼年,        sum(case when nianling in ('成年') then 1 else 0 end) as 成年,        sum(case when nianling in ('老年') then 1 else 0 end) as 老年        from chongwuxinxi
+        <where> 1=1 ${ew.sqlSegment}</where>
+        ) t
+        union all
+        SELECT '老年' as nianling,case when t.老年 is null then 0 else t.老年 end total
+        from
+        (select
+        sum(case when nianling in ('幼年') then 1 else 0 end) as 幼年,        sum(case when nianling in ('成年') then 1 else 0 end) as 成年,        sum(case when nianling in ('老年') then 1 else 0 end) as 老年        from chongwuxinxi
+        <where> 1=1 ${ew.sqlSegment}</where>
+        ) t
+    </select>
+
+
+</mapper>
